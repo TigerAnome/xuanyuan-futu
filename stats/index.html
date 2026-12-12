@@ -1,0 +1,936 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#f7f8f4">
+<meta name="description" content="玄元符图的匿名访问与点击热力图。">
+<title>玄元符图 · 访问统计</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2328574a'/%3E%3Ccircle cx='32' cy='32' r='14' fill='none' stroke='%23f3e6c4' stroke-width='3'/%3E%3C/svg%3E">
+<style>
+:root {
+  --ink: #203833;
+  --muted: #50675e;
+  --jade: #3d6b5c;
+  --teal: #28574a;
+  --line: #d8e0d7;
+  --bg: #f7f8f4;
+  --paper: #fbfcf9;
+  --accent: #be6f46;
+  --gold: #a68445;
+  --serif: "Songti SC", "Noto Serif CJK SC", "STSong", "SimSun", serif;
+  --sans: system-ui, -apple-system, "PingFang SC", "Microsoft Yahei", sans-serif;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  color: var(--ink);
+  background:
+    radial-gradient(ellipse at 80% -10%, #e5eee8, transparent 46%),
+    var(--bg);
+  font: 16px/1.65 var(--sans);
+}
+h1, h2, h3, p { margin: 0; }
+h1, h2, h3 { font-family: var(--serif); font-weight: 650; line-height: 1.25; letter-spacing: 0.03em; }
+a { color: inherit; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.wrap { width: min(1180px, calc(100% - 32px)); margin: 0 auto; }
+.top {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  min-height: 74px;
+  padding: 12px 0;
+  background: #f8faf7eb;
+  border-bottom: 1px solid var(--line);
+  backdrop-filter: blur(12px);
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.mark {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: var(--teal);
+  box-shadow: inset 0 0 0 2px #e7d7ae;
+}
+.brand b { display: block; font-family: var(--serif); font-size: 1.15rem; letter-spacing: 0.08em; line-height: 1.1; }
+.brand small { display: block; color: var(--muted); font-size: 0.68rem; letter-spacing: 0.14em; }
+.top h1 { font-size: 1.35rem; }
+.kicker { color: var(--gold); font-size: 0.78rem; letter-spacing: 0.16em; font-weight: 700; }
+.updated { margin-left: auto; color: var(--muted); font-size: 0.86rem; text-align: right; }
+.page { display: grid; gap: 18px; padding: 22px 0 64px; }
+.banner, .error {
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid #e4c9a4;
+  background: #fff8ec;
+  color: #6d4d28;
+}
+.error { border-color: #e4b2a4; background: #fff4f0; color: #7a3b2e; }
+.panel {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 16px;
+  scroll-margin-top: 92px;
+}
+.controls { display: flex; flex-wrap: wrap; gap: 14px 18px; align-items: center; }
+.control { display: grid; gap: 6px; }
+.control span, .panel h2, .block h2 { font-size: 0.95rem; }
+.control > span { color: var(--muted); font-family: var(--sans); font-size: 0.78rem; letter-spacing: 0.08em; }
+.seg { display: flex; flex-wrap: wrap; gap: 6px; }
+.seg button, .refresh, .check {
+  min-height: 40px;
+  border: 1px solid #9fb7a9;
+  border-radius: 8px;
+  background: #fafbf8;
+  color: var(--teal);
+  padding: 0.35rem 0.8rem;
+  font-weight: 700;
+}
+.seg button[aria-pressed="true"] { background: var(--teal); border-color: var(--teal); color: #fff; }
+.seg button:hover, .refresh:hover { background: #eaf1e9; }
+.seg button[aria-pressed="true"]:hover { background: #1c4237; }
+.refresh { margin-left: auto; }
+.refresh:disabled { opacity: 0.6; cursor: wait; }
+.kpis { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; scroll-margin-top: 92px; }
+.kpi {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 12px 12px 10px;
+  min-height: 96px;
+}
+.kpi em { display: block; color: var(--muted); font-style: normal; font-size: 0.78rem; letter-spacing: 0.04em; }
+.kpi strong {
+  display: block;
+  margin-top: 6px;
+  font-family: var(--serif);
+  font-size: clamp(1.45rem, 2vw, 1.9rem);
+  font-weight: 650;
+  letter-spacing: 0.02em;
+}
+.kpi.today { background: #f3f7f4; }
+.kpi.accent strong { color: var(--accent); }
+.grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 14px; }
+.grid.single { grid-template-columns: 1fr; }
+.grid.quad { grid-template-columns: 1fr 1fr; }
+.block { display: grid; gap: 12px; align-content: start; }
+.legend { display: flex; flex-wrap: wrap; gap: 12px; color: var(--muted); font-size: 0.86rem; }
+.swatch { display: inline-block; width: 10px; height: 10px; border-radius: 99px; margin-right: 6px; }
+.chart { width: 100%; min-height: 180px; }
+.chart svg { width: 100%; height: auto; display: block; }
+.chart text { font-family: var(--sans); }
+.empty { color: var(--muted); padding: 28px 8px; text-align: center; }
+.bars { display: grid; gap: 9px; }
+.bar-row { display: grid; grid-template-columns: minmax(88px, 0.9fr) 1.4fr auto; gap: 8px; align-items: center; font-size: 0.9rem; }
+.bar-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.track { height: 8px; border-radius: 99px; background: #e7eee9; overflow: hidden; }
+.fill { height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--jade), var(--teal)); }
+.fill.click { background: linear-gradient(90deg, #d7a07a, var(--accent)); }
+.bar-value { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; font-size: 0.82rem; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { color: var(--muted); font-weight: 650; font-size: 0.78rem; letter-spacing: 0.06em; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.clip { max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.heat-tools { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: end; }
+.slider { display: grid; gap: 6px; min-width: 180px; color: var(--muted); font-size: 0.86rem; }
+.slider input { width: 100%; accent-color: var(--teal); }
+.check { display: inline-flex; align-items: center; gap: 8px; background: transparent; border: 0; padding: 0; color: var(--ink); font-weight: 600; }
+.note { color: var(--muted); font-size: 0.86rem; }
+.heat-scroll {
+  max-height: min(78vh, 880px);
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: #fff;
+}
+.heat-empty {
+  margin: 14px;
+  width: fit-content;
+  max-width: calc(100% - 28px);
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: #fffdf8;
+  color: var(--muted);
+}
+.heat-stage { position: relative; margin: 0 auto; background: #f4f7f2; }
+.heat-stage.desktop { width: min(1180px, 100%); }
+.heat-stage.mobile { width: min(390px, 100%); }
+.heat-stage iframe, .heat-stage canvas { display: block; width: 100%; border: 0; pointer-events: none; }
+.heat-stage iframe { min-height: 520px; height: 520px; background: #fff; }
+.heat-stage canvas { position: absolute; left: 0; top: 0; height: 100%; background: transparent; }
+.foot { color: var(--muted); font-size: 0.86rem; padding-bottom: 8px; }
+@media (max-width: 980px) {
+  .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .grid, .grid.quad { grid-template-columns: 1fr; }
+  .refresh { margin-left: 0; }
+}
+@media (max-width: 640px) {
+  .wrap { width: min(100% - 20px, 1180px); }
+  .top { align-items: flex-start; flex-wrap: wrap; gap: 8px 12px; }
+  .updated { margin-left: 0; text-align: left; width: 100%; }
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bar-row { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 8px; }
+  .bar-row .bar-label { grid-column: 1; grid-row: 1; }
+  .bar-row .bar-value { grid-column: 2; grid-row: 1; align-self: center; }
+  .bar-row .track { grid-column: 1 / -1; grid-row: 2; }
+  .clip { max-width: 180px; white-space: normal; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap" style="display:flex;align-items:center;gap:18px;width:min(1180px,100%);flex-wrap:wrap">
+    <a class="brand" href="/"><span class="mark" aria-hidden="true"></span><span><b>玄元符图</b><small>XUANYUAN FUTU</small></span></a>
+    <div>
+      <p class="kicker">匿名汇总</p>
+      <h1>访问统计</h1>
+    </div>
+    <p class="updated" id="updated">正在读取…</p>
+  </div>
+</header>
+<main class="wrap page">
+  <p class="banner" id="demoBanner" hidden>当前是示例数据，用来预览版面，不是线上统计。</p>
+  <p class="error" id="error" role="alert" hidden></p>
+  <section class="panel controls" aria-label="筛选">
+    <div class="control">
+      <span>时间范围</span>
+      <div class="seg" role="group" aria-label="时间范围" id="days">
+        <button type="button" data-days="1">今天</button>
+        <button type="button" data-days="7" aria-pressed="true">近7天</button>
+        <button type="button" data-days="30">近30天</button>
+        <button type="button" data-days="90">近90天</button>
+        <button type="button" data-days="all">全部</button>
+      </div>
+    </div>
+    <div class="control">
+      <span>设备</span>
+      <div class="seg" role="group" aria-label="设备" id="devicesFilter">
+        <button type="button" data-device="all" aria-pressed="true">全部</button>
+        <button type="button" data-device="desktop">桌面端</button>
+        <button type="button" data-device="mobile">移动端</button>
+      </div>
+    </div>
+    <button class="refresh" id="refresh" type="button">刷新</button>
+  </section>
+  <section class="kpis" aria-label="概览">
+    <article class="kpi today"><em>今日 PV</em><strong id="todayPv">—</strong></article>
+    <article class="kpi today"><em>今日 UV</em><strong id="todayUv">—</strong></article>
+    <article class="kpi today accent"><em>今日点击</em><strong id="todayClicks">—</strong></article>
+    <article class="kpi"><em>时段总 PV</em><strong id="totalPv">—</strong></article>
+    <article class="kpi"><em>总 UV</em><strong id="totalUv">—</strong></article>
+    <article class="kpi"><em>总点击</em><strong id="totalClicks">—</strong></article>
+    <article class="kpi"><em>人均点击</em><strong id="avgClicks">—</strong></article>
+  </section>
+  <section class="grid" id="trend">
+    <article class="panel block">
+      <h2>每日 PV / UV / 点击</h2>
+      <div class="legend" aria-hidden="true"><span><i class="swatch" style="background:#28574a"></i>PV</span><span><i class="swatch" style="background:#7ea18f"></i>UV</span><span><i class="swatch" style="background:#be6f46"></i>点击</span></div>
+      <div class="chart" id="dailyChart"></div>
+    </article>
+    <article class="panel block" id="hourlyCard" hidden>
+      <h2>近 24 小时</h2>
+      <div class="legend" aria-hidden="true"><span><i class="swatch" style="background:#28574a"></i>PV</span><span><i class="swatch" style="background:#be6f46"></i>点击</span></div>
+      <div class="chart" id="hourlyChart"></div>
+    </article>
+  </section>
+  <section class="grid quad">
+    <article class="panel block"><h2>设备</h2><div id="devices"></div></article>
+    <article class="panel block"><h2>国家 / 地区</h2><div id="countries"></div></article>
+    <article class="panel block"><h2>来源</h2><div id="referrers"></div></article>
+    <article class="panel block"><h2>语言</h2><div id="languages"></div></article>
+  </section>
+  <section class="panel block">
+    <h2>页面区块点击排行</h2>
+    <div id="sections"></div>
+  </section>
+  <section class="panel block">
+    <h2>热门点击元素 Top 20</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>元素</th><th>区块</th><th>链接</th><th class="num">点击</th></tr></thead>
+        <tbody id="elements"></tbody>
+      </table>
+    </div>
+  </section>
+  <section class="panel block">
+    <h2>可视化点击热力图</h2>
+    <div class="heat-tools">
+      <div class="control">
+        <span>预览宽度</span>
+        <div class="seg" role="group" aria-label="预览宽度" id="preview">
+          <button type="button" data-preview="desktop" aria-pressed="true">桌面端</button>
+          <button type="button" data-preview="mobile">移动端</button>
+        </div>
+      </div>
+      <label class="slider">热力透明度 <input id="opacity" type="range" min="15" max="100" value="72"></label>
+      <label class="check"><input id="dots" type="checkbox" checked>显示点击点</label>
+      <p class="note" id="heatCount"></p>
+    </div>
+    <p class="note">热力点按点击时的横向、纵向百分比叠在首页上。桌面预览包含桌面与平板，移动预览只画移动端。预览页带 <code>_notrack=1</code>，不会记入统计。</p>
+    <div class="heat-scroll" id="heatScroll">
+      <p class="heat-empty" id="heatEmpty" hidden>还没有可绘制的点击。</p>
+      <div class="heat-stage desktop" id="heatStage">
+        <iframe id="heatFrame" title="首页预览，不计入统计" src="../?_notrack=1"></iframe>
+        <canvas id="heatCanvas"></canvas>
+      </div>
+    </div>
+  </section>
+  <section class="panel block">
+    <h2>最近事件</h2>
+    <p class="note">时间按越南时间（UTC+7）显示。</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>时间</th><th>类型</th><th>路径</th><th>设备</th><th>地区</th><th>语言</th><th>区块</th><th>元素</th></tr></thead>
+        <tbody id="events"></tbody>
+      </table>
+    </div>
+  </section>
+  <p class="foot">只汇总匿名访问与点击区域。姓名、生辰和输入内容不会进入这里。本页不加载追踪脚本。</p>
+</main>
+<script>
+(function () {
+  'use strict';
+  var API = 'https://five666-analytics.anome-stats.workers.dev/api/stats';
+  var DAYS = { '1': 1, '7': 1, '30': 1, '90': 1, all: 1 };
+  var DEVICES = { all: 1, desktop: 1, mobile: 1 };
+  var COUNTRY = { CN: '中国', HK: '中国香港', MO: '中国澳门', TW: '中国台湾', VN: '越南', US: '美国', JP: '日本', KR: '韩国', SG: '新加坡', TH: '泰国', GB: '英国', AU: '澳大利亚', CA: '加拿大', DE: '德国', FR: '法国', MY: '马来西亚', ID: '印度尼西亚', PH: '菲律宾', IN: '印度', KH: '柬埔寨', LA: '老挝', MM: '缅甸' };
+  var LANG = { 'zh-hans': '简体中文', 'zh-cn': '简体中文', 'zh-hant': '繁体中文', 'zh-tw': '繁体中文', 'zh-hk': '繁体中文', en: 'English', 'en-us': 'English', ja: '日本語', ko: '한국어', yue: '粤语', th: '泰语', vi: '越南语' };
+  var DEVICE = { desktop: '桌面端', mobile: '移动端', tablet: '平板' };
+  var EVENT = { pageview: '浏览', click: '点击' };
+  var params = new URLSearchParams(location.search);
+  var state = {
+    days: DAYS[params.get('days')] ? params.get('days') : '7',
+    device: DEVICES[params.get('device')] ? params.get('device') : 'all',
+    preview: window.matchMedia('(max-width: 800px)').matches ? 'mobile' : 'desktop',
+    opacity: 0.72,
+    dots: true,
+    demo: params.get('demo') === '1',
+    heatmap: []
+  };
+  if (state.device === 'mobile') state.preview = 'mobile';
+  if (state.device === 'desktop') state.preview = 'desktop';
+  var heat = { points: [], w: 0, h: 0, scale: 1, intensity: null };
+  var loading = false;
+  var frameBound = false;
+
+  function el(tag, cls, text) {
+    var node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text != null) node.textContent = text;
+    return node;
+  }
+  function num(v) { var n = Number(v); return isFinite(n) ? n : 0; }
+  function arr(v) { return Array.isArray(v) ? v : []; }
+  function fmtNum(v) {
+    var n = Number(v);
+    if (!isFinite(n)) return '—';
+    return n.toLocaleString('zh-CN');
+  }
+  function fmtAvg(v) {
+    var n = Number(v);
+    if (!isFinite(n)) return '—';
+    return n.toLocaleString('zh-CN', { maximumFractionDigits: 2 });
+  }
+  function fmtTime(ts) {
+    var n = Number(ts);
+    var d = new Date(isFinite(n) ? (Math.abs(n) < 1e12 ? n * 1000 : n) : ts);
+    if (isNaN(d.getTime())) return '—';
+    return new Intl.DateTimeFormat('zh-CN', {
+      timeZone: 'Asia/Ho_Chi_Minh',
+      year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit', second: '2-digit',
+      hourCycle: 'h23'
+    }).format(d);
+  }
+  function countryName(code) {
+    var c = String(code || '').trim();
+    if (!c) return '未知';
+    var name = COUNTRY[c.toUpperCase()];
+    return name ? name + ' · ' + c.toUpperCase() : c;
+  }
+  function langName(code) {
+    var c = String(code || '').trim();
+    if (!c) return '未知';
+    var name = LANG[c.toLowerCase()];
+    return name ? name + ' · ' + c : c;
+  }
+  function deviceName(code) { return DEVICE[code] || (code ? String(code) : '未知'); }
+  function referrerName(value) {
+    var raw = String(value || '').trim();
+    if (!raw) return '直接访问';
+    try { return new URL(raw).hostname.replace(/^www\./, ''); }
+    catch (e) { return raw; }
+  }
+  function shortDate(value) {
+    var m = String(value || '').match(/(\d{4})-(\d{2})-(\d{2})/);
+    return m ? m[2] + '-' + m[3] : String(value || '');
+  }
+  function setPressed(group, attr, value) {
+    var buttons = document.getElementById(group).querySelectorAll('button');
+    for (var i = 0; i < buttons.length; i++) buttons[i].setAttribute('aria-pressed', String(buttons[i].getAttribute(attr) === value));
+  }
+  function syncUrl() {
+    var url = new URL(location.href);
+    url.searchParams.set('days', state.days);
+    url.searchParams.set('device', state.device);
+    if (state.demo) url.searchParams.set('demo', '1');
+    history.replaceState(null, '', url);
+  }
+
+  function buildDemo(days, device) {
+    var factor = device === 'mobile' ? 0.34 : device === 'desktop' ? 0.66 : 1;
+    var round = function (n) { return Math.max(0, Math.round(n * factor)); };
+    var count = days === '1' ? 1 : days === '7' ? 7 : days === '30' ? 30 : days === '90' ? 45 : 12;
+    var daily = [];
+    for (var i = count - 1; i >= 0; i--) {
+      var d = new Date(Date.UTC(2026, 11, 12) - i * 86400000);
+      var pv = 48 + ((i * 19) % 90);
+      daily.push({ date: d.toISOString().slice(0, 10), pv: round(pv), uv: round(pv * 0.68), clicks: round(pv * 0.42) });
+    }
+    var sum = function (key) { return daily.reduce(function (a, row) { return a + row[key]; }, 0); };
+    var today = daily[daily.length - 1];
+    var hourly = [];
+    for (var hour = 0; hour < 24; hour++) {
+      var hpv = hour >= 7 && hour <= 23 ? 3 + (hour % 6) : 0;
+      hourly.push({ hour: hour, pv: round(hpv), clicks: round(Math.max(0, hpv - 2)) });
+    }
+    var sections = [['首屏 Hero', 180], ['测五行 Method', 140], ['补五行壁纸 Wallpaper', 96], ['快捷入口 Quick', 72], ['下载 Download', 54], ['计算器首屏 Hero', 48], ['生辰填写 Birth', 41], ['补缺系列 Collection', 22], ['页脚 Footer', 11]].map(function (row) {
+      return { section: row[0], clicks: round(row[1]) };
+    });
+    var elements = [
+      ['网页版免费测五行', '首屏 Hero', './calc/#birth', 88],
+      ['iOS 下载', '首屏 Hero', '', 46],
+      ['Android 下载', '首屏 Hero', '', 21],
+      ['测五行', '顶栏 Header', '#method', 40],
+      ['生成我的壁纸', '计算器首屏 Hero', '#birth', 63],
+      ['生成壁纸', '生辰填写 Birth', '', 37],
+      ['保存壁纸', '壁纸结果 Result', '', 19],
+      ['补五行壁纸', '快捷入口 Quick', '#wall', 28],
+      ['简体中文', '顶栏 Header', '', 14],
+      ['使用支持', '页脚 Footer', './support.html', 8]
+    ].map(function (row) {
+      return { label: row[0], section: row[1], href: row[2], clicks: round(row[3]) };
+    });
+    var spots = [
+      [22, 18, 'desktop', '首屏 Hero', '网页版免费测五行'],
+      [28, 20, 'desktop', '首屏 Hero', 'iOS 下载'],
+      [18, 16, 'mobile', '首屏 Hero', '网页版免费测五行'],
+      [50, 8, 'desktop', '顶栏 Header', '测五行'],
+      [30, 36, 'desktop', '快捷入口 Quick', '补五行壁纸'],
+      [24, 48, 'desktop', '测五行 Method', '网页版免费测五行'],
+      [70, 22, 'mobile', '首屏 Hero', 'iOS 下载'],
+      [40, 62, 'desktop', '补五行壁纸 Wallpaper', '生成我的壁纸'],
+      [16, 78, 'mobile', '下载 Download', '网页版免费测五行'],
+      [55, 14, 'tablet', '顶栏 Header', '简体中文']
+    ];
+    var heatmap = [];
+    spots.forEach(function (s) {
+      var copies = s[2] === 'mobile' ? 4 : 7;
+      for (var k = 0; k < copies; k++) {
+        heatmap.push({
+          x_pct: Math.max(0, Math.min(100, +(s[0] + (k * 3 % 7) - 3).toFixed(2))),
+          y_pct: Math.max(0, Math.min(100, +(s[1] + (k * 2 % 5) - 2).toFixed(2))),
+          y_px: 400 + heatmap.length * 30,
+          doc_h: 4200,
+          vw: s[2] === 'mobile' ? 390 : s[2] === 'tablet' ? 820 : 1280,
+          device: s[2],
+          section: s[3],
+          label: s[4]
+        });
+      }
+    });
+    var pv = days === '1' ? today.pv : sum('pv');
+    var uv = days === '1' ? today.uv : sum('uv');
+    var clicks = days === '1' ? today.clicks : sum('clicks');
+    return {
+      meta: { days: String(days), device: device, tz: 'UTC+7', generated_at: Date.now(), range_start: Date.UTC(2026, 11, 12) - (count - 1) * 86400000 },
+      summary: { pv: pv, uv: uv, clicks: clicks, today_pv: today.pv, today_uv: today.uv, today_clicks: today.clicks, avg_clicks_per_uv: uv ? Math.round(clicks / uv * 100) / 100 : 0 },
+      daily: daily,
+      hourly_24h: hourly,
+      referrers: [
+        { referrer: '', count: round(420) },
+        { referrer: 'https://www.google.com/', count: round(180) },
+        { referrer: 'https://x.com/', count: round(64) },
+        { referrer: 'https://five666.com/calc/', count: round(40) }
+      ],
+      devices: [
+        { device: 'desktop', pv: round(760), uv: round(490), clicks: round(310) },
+        { device: 'mobile', pv: round(410), uv: round(300), clicks: round(180) },
+        { device: 'tablet', pv: round(110), uv: round(70), clicks: round(40) }
+      ].filter(function (row) { return device === 'all' || row.device === device; }),
+      countries: [
+        { country: 'VN', pv: round(390), uv: round(260) },
+        { country: 'CN', pv: round(280), uv: round(190) },
+        { country: 'US', pv: round(140), uv: round(100) },
+        { country: 'HK', pv: round(70), uv: round(48) },
+        { country: 'TH', pv: round(36), uv: round(24) }
+      ],
+      languages: [
+        { lang: 'zh-Hans', pv: round(640), clicks: round(300) },
+        { lang: 'en', pv: round(220), clicks: round(90) },
+        { lang: 'vi', pv: round(80), clicks: round(24) },
+        { lang: 'zh-Hant', pv: round(60), clicks: round(20) }
+      ],
+      sections: sections,
+      elements: elements,
+      heatmap: device === 'all' ? heatmap : heatmap.filter(function (p) { return p.device === device; }),
+      recent_events: [
+        { ts: Date.now() - 60000, event_type: 'click', path: '/', device: 'mobile', country: 'VN', page_lang: 'zh-Hans', section: '首屏 Hero', el_label: '网页版免费测五行' },
+        { ts: Date.now() - 180000, event_type: 'pageview', path: '/calc/', device: 'desktop', country: 'CN', page_lang: 'zh-Hans', section: '', el_label: '' },
+        { ts: Date.now() - 420000, event_type: 'click', path: '/', device: 'desktop', country: 'US', page_lang: 'en', section: '顶栏 Header', el_label: '测五行' },
+        { ts: Date.now() - 900000, event_type: 'click', path: '/calc/', device: 'mobile', country: 'TH', page_lang: 'th', section: '生辰填写 Birth', el_label: '生成壁纸' },
+        { ts: Date.now() - 1500000, event_type: 'pageview', path: '/support.html', device: 'tablet', country: 'HK', page_lang: 'zh-Hant', section: '', el_label: '' }
+      ].filter(function (row) { return device === 'all' || row.device === device; })
+    };
+  }
+
+  function niceMax(max) {
+    if (max <= 1) return 1;
+    var pow = Math.pow(10, Math.floor(Math.log10(max)));
+    var n = max / pow;
+    var step = n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10;
+    return step * pow;
+  }
+  function labelStep(n) {
+    if (n <= 8) return 1;
+    if (n <= 16) return 2;
+    if (n <= 40) return 5;
+    return Math.ceil(n / 8);
+  }
+  function svgEl(name, attrs) {
+    var node = document.createElementNS('http://www.w3.org/2000/svg', name);
+    if (attrs) Object.keys(attrs).forEach(function (key) { node.setAttribute(key, attrs[key]); });
+    return node;
+  }
+  function drawLines(host, rows, series, labelOfRow) {
+    host.replaceChildren();
+    if (!rows.length) {
+      host.appendChild(el('p', 'empty', '这一时段还没有数据。'));
+      return;
+    }
+    var width = 720, height = 248;
+    var pad = { l: 48, r: 14, t: 16, b: 34 };
+    var innerW = width - pad.l - pad.r;
+    var innerH = height - pad.t - pad.b;
+    var max = 0;
+    rows.forEach(function (row) {
+      series.forEach(function (s) { max = Math.max(max, num(row[s.key])); });
+    });
+    var top = niceMax(Math.max(1, max));
+    var svg = svgEl('svg', { viewBox: '0 0 ' + width + ' ' + height, role: 'img' });
+    svg.appendChild(svgEl('title', {})).textContent = '趋势图';
+    for (var g = 0; g <= 4; g++) {
+      var y = pad.t + innerH - innerH * g / 4;
+      svg.appendChild(svgEl('line', { x1: pad.l, y1: y, x2: width - pad.r, y2: y, stroke: '#e1e8e2', 'stroke-width': 1 }));
+      var label = svgEl('text', { x: pad.l - 8, y: y + 4, 'text-anchor': 'end', fill: '#50675e', 'font-size': 11 });
+      label.textContent = fmtNum(Math.round(top * g / 4));
+      svg.appendChild(label);
+    }
+    function xAt(i) {
+      if (rows.length === 1) return pad.l + innerW / 2;
+      return pad.l + innerW * i / (rows.length - 1);
+    }
+    function yAt(v) { return pad.t + innerH - innerH * (num(v) / top); }
+    series.forEach(function (s) {
+      var points = rows.map(function (row, i) { return xAt(i) + ',' + yAt(row[s.key]); }).join(' ');
+      svg.appendChild(svgEl('polyline', { points: points, fill: 'none', stroke: s.color, 'stroke-width': 2.4, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }));
+      if (rows.length <= 31) {
+        rows.forEach(function (row, i) {
+          var dot = svgEl('circle', { cx: xAt(i), cy: yAt(row[s.key]), r: 3.2, fill: s.color });
+          var title = svgEl('title');
+          title.textContent = labelOfRow(row) + ' ' + s.name + ' ' + fmtNum(row[s.key]);
+          dot.appendChild(title);
+          svg.appendChild(dot);
+        });
+      }
+    });
+    var step = labelStep(rows.length);
+    rows.forEach(function (row, i) {
+      if (i % step !== 0 && i !== rows.length - 1) return;
+      var text = svgEl('text', { x: xAt(i), y: height - 10, 'text-anchor': 'middle', fill: '#50675e', 'font-size': 11 });
+      text.textContent = labelOfRow(row);
+      svg.appendChild(text);
+    });
+    host.appendChild(svg);
+    if (max === 0) host.appendChild(el('p', 'note', '这一时段的数值都是 0。'));
+  }
+
+  function renderBars(host, rows, opts) {
+    host.replaceChildren();
+    if (!rows.length) {
+      host.appendChild(el('p', 'empty', opts.empty || '暂无数据。'));
+      return;
+    }
+    var max = 0;
+    rows.forEach(function (row) { max = Math.max(max, num(opts.value(row))); });
+    var box = el('div', 'bars');
+    rows.forEach(function (row) {
+      var value = num(opts.value(row));
+      var line = el('div', 'bar-row');
+      var label = el('div', 'bar-label', opts.label(row));
+      label.title = opts.label(row);
+      var track = el('div', 'track');
+      var fill = el('div', 'fill' + (opts.click ? ' click' : ''));
+      fill.style.width = max ? Math.max(value ? 2 : 0, value / max * 100) + '%' : '0%';
+      track.appendChild(fill);
+      var extra = el('div', 'bar-value', opts.extra(row, value));
+      line.appendChild(label);
+      line.appendChild(track);
+      line.appendChild(extra);
+      box.appendChild(line);
+    });
+    host.appendChild(box);
+  }
+  function pct(part, total) {
+    if (!total) return '0%';
+    return (part / total * 100).toLocaleString('zh-CN', { maximumFractionDigits: 1 }) + '%';
+  }
+  function emptyRow(tbody, cols, text) {
+    var tr = document.createElement('tr');
+    var td = document.createElement('td');
+    td.colSpan = cols;
+    td.className = 'empty';
+    td.textContent = text;
+    tr.appendChild(td);
+    tbody.appendChild(tr);
+  }
+  function cell(text, cls, title) {
+    var td = document.createElement('td');
+    if (cls) td.className = cls;
+    td.textContent = text || '—';
+    if (title) td.title = title;
+    return td;
+  }
+
+  function render(data) {
+    data = data || {};
+    var summary = data.summary || {};
+    document.getElementById('todayPv').textContent = fmtNum(summary.today_pv);
+    document.getElementById('todayUv').textContent = fmtNum(summary.today_uv);
+    document.getElementById('todayClicks').textContent = fmtNum(summary.today_clicks);
+    document.getElementById('totalPv').textContent = fmtNum(summary.pv);
+    document.getElementById('totalUv').textContent = fmtNum(summary.uv);
+    document.getElementById('totalClicks').textContent = fmtNum(summary.clicks);
+    document.getElementById('avgClicks').textContent = fmtAvg(summary.avg_clicks_per_uv);
+    var meta = data.meta || {};
+    var when = fmtTime(meta.generated_at || Date.now()).replace(/\s+/g, ' ').trim();
+    var range = meta.range_start ? '，自 ' + fmtTime(meta.range_start) : '';
+    document.getElementById('updated').textContent = '更新于 ' + when + '（越南时间）' + range;
+    document.getElementById('demoBanner').hidden = !state.demo;
+    var daily = arr(data.daily);
+    drawLines(document.getElementById('dailyChart'), daily, [
+      { key: 'pv', name: 'PV', color: '#28574a' },
+      { key: 'uv', name: 'UV', color: '#7ea18f' },
+      { key: 'clicks', name: '点击', color: '#be6f46' }
+    ], function (row) { return shortDate(row.date); });
+    var hourlyCard = document.getElementById('hourlyCard');
+    hourlyCard.hidden = state.days !== '1';
+    document.getElementById('trend').classList.toggle('single', state.days !== '1');
+    if (state.days === '1') {
+      drawLines(document.getElementById('hourlyChart'), arr(data.hourly_24h), [
+        { key: 'pv', name: 'PV', color: '#28574a' },
+        { key: 'clicks', name: '点击', color: '#be6f46' }
+      ], function (row) { return String(row.hour).padStart(2, '0'); });
+    }
+    var devices = arr(data.devices).slice().sort(function (a, b) { return num(b.pv) - num(a.pv); });
+    renderBars(document.getElementById('devices'), devices, {
+      value: function (row) { return row.pv; },
+      label: function (row) { return deviceName(row.device); },
+      extra: function (row) { return 'PV ' + fmtNum(row.pv) + ' · UV ' + fmtNum(row.uv) + ' · 点击 ' + fmtNum(row.clicks); },
+      empty: '还没有设备数据。'
+    });
+    renderBars(document.getElementById('countries'), arr(data.countries).slice().sort(function (a, b) { return num(b.pv) - num(a.pv); }).slice(0, 12), {
+      value: function (row) { return row.pv; },
+      label: function (row) { return countryName(row.country); },
+      extra: function (row) { return 'PV ' + fmtNum(row.pv) + ' · UV ' + fmtNum(row.uv); },
+      empty: '还没有地区数据。'
+    });
+    renderBars(document.getElementById('referrers'), arr(data.referrers).slice().sort(function (a, b) { return num(b.count) - num(a.count); }).slice(0, 12), {
+      value: function (row) { return row.count; },
+      label: function (row) { return referrerName(row.referrer); },
+      extra: function (row) { return fmtNum(row.count); },
+      empty: '还没有来源数据。'
+    });
+    renderBars(document.getElementById('languages'), arr(data.languages).slice().sort(function (a, b) { return num(b.pv) - num(a.pv); }).slice(0, 12), {
+      value: function (row) { return row.pv; },
+      label: function (row) { return langName(row.lang); },
+      extra: function (row) { return 'PV ' + fmtNum(row.pv) + ' · 点击 ' + fmtNum(row.clicks); },
+      empty: '还没有语言数据。'
+    });
+    var sections = arr(data.sections).slice().sort(function (a, b) { return num(b.clicks) - num(a.clicks); });
+    var sectionTotal = sections.reduce(function (a, row) { return a + num(row.clicks); }, 0);
+    renderBars(document.getElementById('sections'), sections, {
+      click: true,
+      value: function (row) { return row.clicks; },
+      label: function (row) { return row.section || '未分区'; },
+      extra: function (row) { return fmtNum(row.clicks) + ' · ' + pct(num(row.clicks), sectionTotal); },
+      empty: '还没有区块点击。'
+    });
+    var elements = arr(data.elements).slice().sort(function (a, b) { return num(b.clicks) - num(a.clicks); }).slice(0, 20);
+    var ebody = document.getElementById('elements');
+    ebody.replaceChildren();
+    if (!elements.length) emptyRow(ebody, 4, '还没有元素点击。');
+    elements.forEach(function (row) {
+      var tr = document.createElement('tr');
+      tr.appendChild(cell(row.label || '未命名', 'clip', row.label || ''));
+      tr.appendChild(cell(row.section || '—', 'clip', row.section || ''));
+      tr.appendChild(cell(row.href || '—', 'clip', row.href || ''));
+      tr.appendChild(cell(fmtNum(row.clicks), 'num'));
+      ebody.appendChild(tr);
+    });
+    var events = arr(data.recent_events).slice(0, 50);
+    var tbody = document.getElementById('events');
+    tbody.replaceChildren();
+    if (!events.length) emptyRow(tbody, 8, '还没有最近事件。');
+    events.forEach(function (row) {
+      var tr = document.createElement('tr');
+      tr.appendChild(cell(fmtTime(row.ts)));
+      tr.appendChild(cell(EVENT[row.event_type] || row.event_type || '—'));
+      tr.appendChild(cell(row.path || '—', 'clip', row.path || ''));
+      tr.appendChild(cell(deviceName(row.device)));
+      tr.appendChild(cell(countryName(row.country)));
+      tr.appendChild(cell(langName(row.page_lang)));
+      tr.appendChild(cell(row.section || '—', 'clip', row.section || ''));
+      tr.appendChild(cell(row.el_label || '—', 'clip', row.el_label || ''));
+      tbody.appendChild(tr);
+    });
+    state.heatmap = arr(data.heatmap);
+    try { paintHeat(true); } catch (err) {
+      document.getElementById('heatEmpty').hidden = false;
+      document.getElementById('heatEmpty').textContent = '热力图暂时无法绘制。';
+    }
+  }
+
+  function previewPoints() {
+    return state.heatmap.filter(function (p) {
+      var device = p.device || 'desktop';
+      if (state.preview === 'mobile') return device === 'mobile';
+      return device === 'desktop' || device === 'tablet';
+    });
+  }
+  function heatColor(t) {
+    var stops = [[0, [0, 0, 0, 0]], [0.2, [36, 92, 176, 70]], [0.4, [28, 156, 146, 120]], [0.58, [92, 176, 78, 150]], [0.76, [232, 186, 42, 175]], [0.9, [214, 92, 36, 190]], [1, [164, 32, 32, 200]]];
+    var a = stops[0], b = stops[stops.length - 1];
+    for (var i = 1; i < stops.length; i++) {
+      if (t <= stops[i][0]) { a = stops[i - 1]; b = stops[i]; break; }
+    }
+    var u = (t - a[0]) / ((b[0] - a[0]) || 1);
+    return a[1].map(function (channel, i) { return Math.round(channel + (b[1][i] - channel) * u); });
+  }
+  function measureFrame() {
+    var frame = document.getElementById('heatFrame');
+    var stage = document.getElementById('heatStage');
+    var h = 520;
+    try {
+      var doc = frame.contentDocument;
+      if (doc && doc.documentElement) {
+        h = Math.max(doc.documentElement.scrollHeight || 0, doc.body ? doc.body.scrollHeight : 0, 520);
+      }
+    } catch (e) {}
+    if (h > 30000) h = 30000;
+    frame.style.height = h + 'px';
+    var w = stage.clientWidth || 320;
+    if (Math.abs(w - heat.w) < 2 && Math.abs(h - heat.h) < 2) return;
+    heat.w = w;
+    heat.h = h;
+    heat.intensity = null;
+    try { paintHeat(true); } catch (err) {}
+  }
+  function bindFrame() {
+    if (frameBound) return;
+    frameBound = true;
+    var frame = document.getElementById('heatFrame');
+    frame.addEventListener('load', function () {
+      measureFrame();
+      try {
+        var doc = frame.contentDocument;
+        if (doc && window.ResizeObserver) {
+          var observer = new ResizeObserver(function () { measureFrame(); });
+          observer.observe(doc.documentElement);
+          if (doc.body) observer.observe(doc.body);
+        }
+      } catch (e) {}
+      setTimeout(measureFrame, 600);
+      setTimeout(measureFrame, 1800);
+    });
+  }
+  function paintHeat(rebuildList) {
+    var points = previewPoints();
+    var empty = document.getElementById('heatEmpty');
+    var canvas = document.getElementById('heatCanvas');
+    document.getElementById('heatCount').textContent = points.length ? '当前预览 ' + fmtNum(points.length) + ' 个点击' : '';
+    empty.hidden = points.length > 0;
+    empty.textContent = points.length ? '' : '还没有可绘制的点击。';
+    if (!points.length) {
+      canvas.hidden = true;
+      heat.points = [];
+      heat.intensity = null;
+      return;
+    }
+    canvas.hidden = false;
+    if (rebuildList) {
+      heat.points = points;
+      heat.intensity = null;
+    }
+    if (!heat.w || !heat.h) return;
+    var scale = 1;
+    var pixels = heat.w * heat.h;
+    if (pixels > 2500000) scale = Math.sqrt(2500000 / pixels);
+    if (scale < 0.2) scale = 0.2;
+    var bw = Math.max(1, Math.round(heat.w * scale));
+    var bh = Math.max(1, Math.round(heat.h * scale));
+    if (!heat.intensity || heat.scale !== scale) {
+      heat.scale = scale;
+      var off = document.createElement('canvas');
+      off.width = bw;
+      off.height = bh;
+      var o = off.getContext('2d', { willReadFrequently: true });
+      o.globalCompositeOperation = 'lighter';
+      var radius = Math.max(12, heat.w * 0.032 * scale);
+      heat.points.forEach(function (p) {
+        var x = num(p.x_pct) / 100 * bw;
+        var y = num(p.y_pct) / 100 * bh;
+        var g = o.createRadialGradient(x, y, 0, x, y, radius);
+        g.addColorStop(0, 'rgba(255,255,255,0.34)');
+        g.addColorStop(0.42, 'rgba(255,255,255,0.12)');
+        g.addColorStop(1, 'rgba(255,255,255,0)');
+        o.fillStyle = g;
+        o.beginPath();
+        o.arc(x, y, radius, 0, Math.PI * 2);
+        o.fill();
+      });
+      heat.intensity = o.getImageData(0, 0, bw, bh);
+    }
+    canvas.width = bw;
+    canvas.height = bh;
+    canvas.style.width = heat.w + 'px';
+    canvas.style.height = heat.h + 'px';
+    var ctx = canvas.getContext('2d');
+    var src = heat.intensity.data;
+    var image = ctx.createImageData(bw, bh);
+    var out = image.data;
+    var opacity = state.opacity;
+    for (var i = 0; i < src.length; i += 4) {
+      var alpha = src[i];
+      if (alpha < 8) continue;
+      var color = heatColor(Math.min(1, alpha / 190));
+      out[i] = color[0];
+      out[i + 1] = color[1];
+      out[i + 2] = color[2];
+      out[i + 3] = Math.round(color[3] * opacity);
+    }
+    ctx.putImageData(image, 0, 0);
+    if (state.dots) {
+      ctx.lineWidth = Math.max(1, scale);
+      heat.points.forEach(function (p) {
+        var x = num(p.x_pct) / 100 * bw;
+        var y = num(p.y_pct) / 100 * bh;
+        ctx.beginPath();
+        ctx.arc(x, y, Math.max(1.6, 2.4 * scale), 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(32,56,51,0.92)';
+        ctx.strokeStyle = 'rgba(255,255,255,0.9)';
+        ctx.fill();
+        ctx.stroke();
+      });
+    }
+  }
+
+  async function load() {
+    if (loading) return;
+    loading = true;
+    var refresh = document.getElementById('refresh');
+    var error = document.getElementById('error');
+    refresh.disabled = true;
+    error.hidden = true;
+    document.getElementById('updated').textContent = state.demo ? '正在整理示例…' : '正在读取…';
+    try {
+      var data;
+      if (state.demo) data = buildDemo(state.days, state.device);
+      else {
+        var res = await fetch(API + '?days=' + encodeURIComponent(state.days) + '&device=' + encodeURIComponent(state.device), { cache: 'no-store', credentials: 'omit' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        data = await res.json();
+      }
+      render(data);
+    } catch (e) {
+      error.hidden = false;
+      error.textContent = '暂时无法读取统计。请确认网络后重试。';
+      document.getElementById('updated').textContent = '读取失败';
+    } finally {
+      loading = false;
+      refresh.disabled = false;
+    }
+  }
+
+  document.getElementById('days').addEventListener('click', function (event) {
+    var button = event.target.closest('button');
+    if (!button) return;
+    state.days = button.getAttribute('data-days');
+    setPressed('days', 'data-days', state.days);
+    syncUrl();
+    load();
+  });
+  document.getElementById('devicesFilter').addEventListener('click', function (event) {
+    var button = event.target.closest('button');
+    if (!button) return;
+    state.device = button.getAttribute('data-device');
+    if (state.device === 'mobile') state.preview = 'mobile';
+    if (state.device === 'desktop') state.preview = 'desktop';
+    setPressed('devicesFilter', 'data-device', state.device);
+    setPressed('preview', 'data-preview', state.preview);
+    document.getElementById('heatStage').className = 'heat-stage ' + state.preview;
+    syncUrl();
+    load();
+  });
+  document.getElementById('preview').addEventListener('click', function (event) {
+    var button = event.target.closest('button');
+    if (!button) return;
+    state.preview = button.getAttribute('data-preview');
+    setPressed('preview', 'data-preview', state.preview);
+    document.getElementById('heatStage').className = 'heat-stage ' + state.preview;
+    heat.w = 0;
+    heat.h = 0;
+    requestAnimationFrame(function () { requestAnimationFrame(measureFrame); });
+  });
+  document.getElementById('opacity').addEventListener('input', function (event) {
+    state.opacity = num(event.target.value) / 100;
+    paintHeat(false);
+  });
+  document.getElementById('dots').addEventListener('change', function (event) {
+    state.dots = event.target.checked;
+    paintHeat(false);
+  });
+  document.getElementById('refresh').addEventListener('click', load);
+  setPressed('days', 'data-days', state.days);
+  setPressed('devicesFilter', 'data-device', state.device);
+  setPressed('preview', 'data-preview', state.preview);
+  document.getElementById('heatStage').className = 'heat-stage ' + state.preview;
+  bindFrame();
+  syncUrl();
+  load();
+})();
+</script>
+</body>
+</html>
