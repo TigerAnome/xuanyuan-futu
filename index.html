@@ -171,11 +171,11 @@ html:lang(zh) #divination-button span,html:lang(yue) #divination-button span{whi
 <form method="dialog"><button aria-label="关闭" class="dismiss jiao-close">×</button></form>
 <div class="jiao-kicker">玄元符图 · 666</div><h2 id="divination-title" data-t="jTitle" tabindex="-1" autofocus>掷筊问事</h2>
 <div id="jiao-instructions"><p data-t="jIntro">筊杯是民间请示用的一对月牙形木杯，落地后以两片的平、凸面判读。</p>
-<ol><li data-t="jStep1">心中默念一件事，尽量问成能用「是」或「否」回答的问题。</li><li data-t="jStep2">静下心来，虔诚地向上苍求问。准备好后，再按下方按钮。</li></ol></div>
+<ol><li data-t="jStep1">心中默念一件事，尽量问成能用「是」或「否」回答的问题。</li><li data-t="jStep2">静下心来，虔诚地向上苍求问。准备好后轻晃手机，再停稳。</li></ol></div>
 <div id="jiao-stage" hidden aria-hidden="true"><div id="jiao-a" class="jiao-piece"><svg class="jiao-tile jiao-tile-round" viewBox="0 0 135 96" aria-hidden="true"><use href="#jiao-photo-round" width="135" height="96"/></svg><svg class="jiao-tile jiao-tile-flat" viewBox="0 0 135 96" aria-hidden="true"><use href="#jiao-photo-flat" width="135" height="96"/></svg></div><div id="jiao-b" class="jiao-piece"><svg class="jiao-tile jiao-tile-round" viewBox="0 0 135 96" aria-hidden="true"><use href="#jiao-photo-round" width="135" height="96" transform="translate(135 0) scale(-1 1)"/></svg><svg class="jiao-tile jiao-tile-flat" viewBox="0 0 135 96" aria-hidden="true"><use href="#jiao-photo-flat" width="135" height="96" transform="translate(135 0) scale(-1 1)"/></svg></div></div>
 <p id="jiao-progress" role="status" data-t="jMoving" hidden>筊杯将落，请稍候…</p>
 <div id="jiao-result" aria-live="polite" hidden><h3 id="jiao-name" tabindex="-1"></h3><p id="jiao-faces"></p><p id="jiao-meaning"></p></div>
-<div class="jiao-controls"><button type="button" class="primary" id="jiao-shake" data-t="jConfirm">确认掷筊</button></div><p id="jiao-sensor-note" aria-live="polite" hidden></p>
+<p id="jiao-sensor-note" aria-live="polite" hidden></p>
 <button type="button" class="primary" id="jiao-done" data-t="jDone" hidden>收起</button>
 <p class="jiao-footnote" data-t="jNote">传统民俗体验，不用于预测结果或代替现实判断。</p></dialog>
 <dialog id="jiao-info-dialog" class="jiao-dialog" aria-labelledby="jiao-info-title">
@@ -226,6 +226,8 @@ const jiaoAutoText={
 };
 jiaoAutoText.yue=jiaoAutoText['zh-Hant'];
 for(const [l,x] of Object.entries(jiaoAutoText)){jiaoCopy[l].jConfirm=x[0];jiaoCopy[l].jAutoLogic=x[1];}
+const jiaoDirectCopy={"zh-Hans": ["静下心来，虔诚地向上苍求问。准备好后轻晃手机，再停稳。", "请先在心里默念。筊杯将在 5 秒后自动掷出。", "打开掷筊问事时会尝试启用动作感应。轻晃手机并停稳后揭晓；不支持、未授权或没有感应讯号时，给你几秒默念，再自动掷出。动作只决定何时落筊，不改变概率，也不会上传。"], "zh-Hant": ["靜下心來，虔誠地向上蒼求問。準備好後輕晃手機，再停穩。", "請先在心裡默念。筊杯將在 5 秒後自動擲出。", "開啟擲筊問事時會嘗試啟用動作感應。輕晃手機並停穩後揭曉；不支援、未授權或沒有感應訊號時，給你幾秒默念，再自動擲出。動作只決定何時落筊，不改變機率，也不會上傳。"], "en": ["Take a quiet moment and ask sincerely. When ready, gently shake your phone, then hold still.", "Think of your question. The blocks will cast automatically in 5 seconds.", "Opening the ritual checks for motion support. Shake gently and hold still to reveal the result. If motion is unavailable, you have a few seconds to think before the automatic cast. Motion only controls timing; it does not change odds and is not uploaded."], "ja": ["心を静めて問いかけます。準備ができたらスマホを軽く振り、静止してください。", "問いを心に浮かべてください。5秒後、自動で筊杯を投げます。", "開始時に動きの取得を試みます。軽く振って静止すると結果が出ます。動きを取得できなければ数秒後に自動で投げます。動きは表示のタイミングだけを決め、送信しません。"], "ko": ["마음을 가라앉히고 정성껏 물어보세요. 준비되면 휴대폰을 가볍게 흔든 뒤 멈추세요.", "질문을 떠올려 보세요. 5초 뒤 자동으로 던집니다.", "시작할 때 동작 감지 기능을 확인합니다. 가볍게 흔들고 멈추면 결과를 보여 줍니다. 감지할 수 없으면 잠시 후 자동으로 던집니다. 움직임은 표시 시점만 정하며 전송되지 않습니다."], "th": ["ตั้งจิตให้สงบแล้วถามอย่างจริงใจ เมื่อพร้อมให้เขย่าโทรศัพท์เบา ๆ แล้วถือนิ่ง", "นึกถึงคำถามของคุณ ระบบจะโยนโดยอัตโนมัติใน 5 วินาที", "เมื่อเปิด ระบบจะตรวจสอบการรับรู้การเคลื่อนไหว เขย่าเบา ๆ แล้วถือนิ่งเพื่อดูผล หากใช้ไม่ได้ ระบบจะโยนให้อัตโนมัติหลังจากให้เวลานึกคำถาม การเคลื่อนไหวกำหนดเวลาเท่านั้นและไม่ส่งข้อมูล"], "yue": ["靜下心來，虔誠地向上蒼求問。準備好後輕晃手機，再停穩。", "請先在心裡默念。筊杯將在 5 秒後自動擲出。", "開啟擲筊問事時會嘗試啟用動作感應。輕晃手機並停穩後揭曉；不支援、未授權或沒有感應訊號時，給你幾秒默念，再自動擲出。動作只決定何時落筊，不改變機率，也不會上傳。"]};
+for(const [l,v] of Object.entries(jiaoDirectCopy)){[jiaoCopy[l].jStep2,jiaoCopy[l].jDirectWait,jiaoCopy[l].jAutoLogic]=v;}
 let lang='zh-Hans';
 const dialog=document.querySelector('#store-dialog');
 const lookup=(key)=>jiaoCopy[lang]?.[key] ?? (lang==='zh-Hans'?copy[key]:((window.locales[lang]||{})[key]||copy[key]));
@@ -254,7 +256,7 @@ spin.addEventListener('click',()=>updateMotionButton(dial.classList.toggle('stop
 const divinationDialog=document.querySelector('#divination-dialog');
 const jiaoEl=(id)=>document.getElementById(id);
 const jiaoStage=jiaoEl('jiao-stage'), jiaoDone=jiaoEl('jiao-done'), jiaoResult=jiaoEl('jiao-result'), jiaoProgress=jiaoEl('jiao-progress'), jiaoInstructions=jiaoEl('jiao-instructions');
-const jiaoShake=jiaoEl('jiao-shake'), jiaoSensorNote=jiaoEl('jiao-sensor-note');
+const jiaoSensorNote=jiaoEl('jiao-sensor-note');
 let jiaoTimer=0, jiaoSensorTimer=0, jiaoMotion=null, jiaoEpoch=0, jiaoPhase='ready';
 const stopJiaoSensor=()=>{
  if(jiaoMotion)window.removeEventListener('devicemotion',jiaoMotion);
@@ -262,14 +264,14 @@ const stopJiaoSensor=()=>{
  jiaoStage.classList.remove('shaking');
 };
 const jiaoNote=(k)=>{jiaoSensorNote.textContent=lookup(k);jiaoSensorNote.hidden=false;};
-const jiaoReset=()=>{jiaoEpoch++;jiaoPhase='ready';stopJiaoSensor();jiaoShake.disabled=false;jiaoShake.hidden=jiaoSensorNote.hidden=false;jiaoSensorNote.hidden=true;clearTimeout(jiaoTimer);jiaoTimer=0;jiaoStage.classList.remove('rolling');for(const id of ['jiao-a','jiao-b'])jiaoEl(id).classList.remove('flat');jiaoStage.hidden=jiaoResult.hidden=jiaoProgress.hidden=jiaoDone.hidden=true;jiaoInstructions.hidden=false;};
-jiaoEl('divination-button').addEventListener('click',()=>{jiaoReset();divinationDialog.showModal();});
+const jiaoReset=()=>{jiaoEpoch++;jiaoPhase='ready';stopJiaoSensor();jiaoSensorNote.hidden=true;clearTimeout(jiaoTimer);jiaoTimer=0;jiaoStage.classList.remove('rolling');for(const id of ['jiao-a','jiao-b'])jiaoEl(id).classList.remove('flat');jiaoStage.hidden=jiaoResult.hidden=jiaoProgress.hidden=jiaoDone.hidden=true;jiaoInstructions.hidden=false;};
+jiaoEl('divination-button').addEventListener('click',()=>{jiaoReset();divinationDialog.showModal();beginJiaoMotion();});
 jiaoEl('jiao-info').addEventListener('click',()=>jiaoEl('jiao-info-dialog').showModal());
 divinationDialog.addEventListener('close',jiaoReset);
 jiaoDone.addEventListener('click',()=>divinationDialog.close());
 const finishJiaoCast=()=>{
  if(jiaoPhase==='landing'||jiaoPhase==='result'||!divinationDialog.open)return;
- jiaoEpoch++;jiaoPhase='landing';stopJiaoSensor();jiaoSensorNote.hidden=true;jiaoShake.hidden=true;
+ jiaoEpoch++;jiaoPhase='landing';stopJiaoSensor();jiaoSensorNote.hidden=true;
  const bits=crypto.getRandomValues(new Uint8Array(2));
  const a=Boolean(bits[0]&1), b=Boolean(bits[1]&1);
  jiaoInstructions.hidden=true;jiaoStage.hidden=jiaoProgress.hidden=false;
@@ -286,14 +288,15 @@ const finishJiaoCast=()=>{
   jiaoEl('jiao-name').focus({preventScroll:true});
  },matchMedia('(prefers-reduced-motion: reduce)').matches?180:1450);
 };
-jiaoShake.addEventListener('click',async()=>{
+const beginJiaoMotion=async()=>{
  if(jiaoPhase!=='ready'||!divinationDialog.open)return;
  const token=++jiaoEpoch;
- jiaoPhase='permission';jiaoShake.disabled=true;
+ jiaoPhase='permission';jiaoStage.hidden=false;
  const available=()=>divinationDialog.open&&token===jiaoEpoch;
  const fallback=()=>{
   if(!available())return;
-  finishJiaoCast();
+  stopJiaoSensor();jiaoPhase='waiting';jiaoStage.hidden=false;jiaoNote('jDirectWait');
+  jiaoSensorTimer=setTimeout(()=>{if(available())finishJiaoCast();},5000);
  };
  if(!window.isSecureContext||typeof window.DeviceMotionEvent==='undefined'||!navigator.maxTouchPoints){fallback();return;}
  try {
@@ -325,7 +328,7 @@ jiaoShake.addEventListener('click',async()=>{
  };
  window.addEventListener('devicemotion',jiaoMotion,{passive:true});
  jiaoSensorTimer=setTimeout(fallback,2400);
-});
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&divinationDialog.open&&['waiting','permission'].includes(jiaoPhase)){jiaoReset();}});
+};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&divinationDialog.open&&['waiting','permission','landing'].includes(jiaoPhase)){divinationDialog.close();}});
 
 </script></body></html>
