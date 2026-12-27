@@ -1,4 +1,5 @@
-/* Anonymous pageview and click collection for five666.com. No form values or birth data. */
+/* Anonymous pageview and click collection for five666.com. No form values or birth data.
+   Also records UTM source parameters and the two conversion buttons (生成壁纸 / 掷筊). */
 (function () {
   'use strict';
   try {
@@ -21,6 +22,43 @@
     var ENDPOINT = 'https://five666-analytics.anome-stats.workers.dev/api/collect';
     var visitorId = persistentId(localStorage, 'f566_vid');
     var sessionId = persistentId(sessionStorage, 'f566_sid');
+
+    // UTM attribution: remember utm_source / utm_medium / utm_campaign for this browser session.
+    var utm = readUtm();
+
+    function cleanUtm(v) {
+      return String(v || '').replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, 80);
+    }
+
+    function readUtm() {
+      var found = null;
+      try {
+        var q = new URLSearchParams(String(location.search || ''));
+        var s = cleanUtm(q.get('utm_source')), m = cleanUtm(q.get('utm_medium')), c = cleanUtm(q.get('utm_campaign'));
+        if (s || m || c) {
+          found = { utm_source: s, utm_medium: m, utm_campaign: c };
+          try { sessionStorage.setItem('f566_utm', JSON.stringify(found)); } catch (e) {}
+        }
+      } catch (e) {}
+      if (!found) {
+        try {
+          var saved = sessionStorage.getItem('f566_utm');
+          if (saved) {
+            var o = JSON.parse(saved);
+            if (o && typeof o === 'object') found = { utm_source: cleanUtm(o.utm_source), utm_medium: cleanUtm(o.utm_medium), utm_campaign: cleanUtm(o.utm_campaign) };
+          }
+        } catch (e) {}
+      }
+      return found || { utm_source: '', utm_medium: '', utm_campaign: '' };
+    }
+
+    // Conversion buttons: 「生成壁纸」 (#generate on /calc/) and 「掷筊」 (#divination-button on the homepage).
+    function conversionOf(el) {
+      if (!el || !el.closest) return '';
+      if (el.closest('#generate')) return 'generate_wallpaper';
+      if (el.closest('#divination-button')) return 'jiaobei';
+      return '';
+    }
 
     function randomId() {
       try {
@@ -241,7 +279,10 @@
         device: m.device,
         vw: m.vw,
         vh: m.vh,
-        doc_h: m.doc_h
+        doc_h: m.doc_h,
+        utm_source: utm.utm_source,
+        utm_medium: utm.utm_medium,
+        utm_campaign: utm.utm_campaign
       };
     }
 
@@ -290,6 +331,8 @@
       payload.x_pct = clampPct((event.pageX || 0) / docW * 100);
       payload.y_pct = clampPct((event.pageY || 0) / Math.max(m.doc_h, 1) * 100);
       payload.y_px = Math.round(event.pageY || 0);
+      var conv = conversionOf(el);
+      if (conv) payload.conv = conv;
       send(payload);
     }
 

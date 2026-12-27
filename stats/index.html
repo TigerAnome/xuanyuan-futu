@@ -243,6 +243,31 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-sp
     <article class="kpi"><em>总点击</em><strong id="totalClicks">—</strong></article>
     <article class="kpi"><em>人均点击</em><strong id="avgClicks">—</strong></article>
   </section>
+  <section class="kpis" aria-label="转化" id="convKpis" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+    <article class="kpi accent"><em>「生成壁纸」转化</em><strong id="convGenerate">—</strong><small id="convGenerateUv" class="note"></small></article>
+    <article class="kpi accent"><em>「掷筊」转化</em><strong id="convJiaobei">—</strong><small id="convJiaobeiUv" class="note"></small></article>
+  </section>
+  <section class="grid" id="utmSection">
+    <article class="panel block">
+      <h2>UTM 来源（utm_source / utm_medium / utm_campaign）</h2>
+      <p class="note">只统计带 UTM 参数进入的浏览；同一浏览器会话内跳到其他页面时沿用进入时的 UTM。</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>utm_source</th><th>utm_medium</th><th>utm_campaign</th><th class="num">PV</th><th class="num">UV</th></tr></thead>
+          <tbody id="utmRows"></tbody>
+        </table>
+      </div>
+    </article>
+    <article class="panel block">
+      <h2>转化 × UTM</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>转化</th><th>utm_source</th><th>utm_medium</th><th>utm_campaign</th><th class="num">次数</th></tr></thead>
+          <tbody id="convUtmRows"></tbody>
+        </table>
+      </div>
+    </article>
+  </section>
   <section class="grid" id="trend">
     <article class="panel block">
       <h2>每日 PV / UV / 点击</h2>
@@ -302,7 +327,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-sp
     <p class="note">时间按越南时间（UTC+7）显示。</p>
     <div class="table-wrap">
       <table>
-        <thead><tr><th>时间</th><th>类型</th><th>路径</th><th>设备</th><th>地区</th><th>语言</th><th>区块</th><th>元素</th></tr></thead>
+        <thead><tr><th>时间</th><th>类型</th><th>路径</th><th>设备</th><th>地区</th><th>语言</th><th>区块</th><th>元素</th><th>UTM</th><th>转化</th></tr></thead>
         <tbody id="events"></tbody>
       </table>
     </div>
@@ -624,6 +649,47 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-sp
     return td;
   }
 
+  var CONV = { generate_wallpaper: '生成壁纸', jiaobei: '掷筊' };
+  function utmText(row) {
+    var parts = [row.utm_source, row.utm_medium, row.utm_campaign].map(function (v) { return String(v || '').trim(); });
+    if (!parts[0] && !parts[1] && !parts[2]) return '';
+    return parts.map(function (v) { return v || '(空)'; }).join(' / ');
+  }
+  function renderUtmConv(data) {
+    var conv = data.conversions || {};
+    var g = conv.generate_wallpaper || {}, j = conv.jiaobei || {};
+    document.getElementById('convGenerate').textContent = fmtNum(g.count);
+    document.getElementById('convGenerateUv').textContent = '独立访客 ' + fmtNum(g.uv);
+    document.getElementById('convJiaobei').textContent = fmtNum(j.count);
+    document.getElementById('convJiaobeiUv').textContent = '独立访客 ' + fmtNum(j.uv);
+    var body = document.getElementById('utmRows');
+    body.replaceChildren();
+    var utm = arr(data.utm);
+    if (!utm.length) emptyRow(body, 5, '这一时段还没有带 UTM 的访问。');
+    utm.forEach(function (row) {
+      var tr = document.createElement('tr');
+      tr.appendChild(cell(row.utm_source || '(空)', 'clip', row.utm_source || ''));
+      tr.appendChild(cell(row.utm_medium || '(空)', 'clip', row.utm_medium || ''));
+      tr.appendChild(cell(row.utm_campaign || '(空)', 'clip', row.utm_campaign || ''));
+      tr.appendChild(cell(fmtNum(row.pv), 'num'));
+      tr.appendChild(cell(fmtNum(row.uv), 'num'));
+      body.appendChild(tr);
+    });
+    var cb = document.getElementById('convUtmRows');
+    cb.replaceChildren();
+    var cu = arr(conv.by_utm);
+    if (!cu.length) emptyRow(cb, 5, '这一时段还没有转化。');
+    cu.forEach(function (row) {
+      var tr = document.createElement('tr');
+      tr.appendChild(cell(CONV[row.conv] || row.conv || '—'));
+      tr.appendChild(cell(row.utm_source || '(无 UTM)', 'clip', row.utm_source || ''));
+      tr.appendChild(cell(row.utm_medium || '—', 'clip', row.utm_medium || ''));
+      tr.appendChild(cell(row.utm_campaign || '—', 'clip', row.utm_campaign || ''));
+      tr.appendChild(cell(fmtNum(row.count), 'num'));
+      cb.appendChild(tr);
+    });
+  }
+
   function render(data) {
     data = data || {};
     var summary = data.summary || {};
@@ -703,7 +769,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-sp
     var events = arr(data.recent_events).slice(0, 50);
     var tbody = document.getElementById('events');
     tbody.replaceChildren();
-    if (!events.length) emptyRow(tbody, 8, '还没有最近事件。');
+    if (!events.length) emptyRow(tbody, 10, '还没有最近事件。');
     events.forEach(function (row) {
       var tr = document.createElement('tr');
       tr.appendChild(cell(fmtTime(row.ts)));
@@ -714,8 +780,12 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-sp
       tr.appendChild(cell(langName(row.page_lang)));
       tr.appendChild(cell(row.section || '—', 'clip', row.section || ''));
       tr.appendChild(cell(row.el_label || '—', 'clip', row.el_label || ''));
+      var u = utmText(row);
+      tr.appendChild(cell(u || '—', 'clip', u));
+      tr.appendChild(cell(CONV[row.conv] || '—'));
       tbody.appendChild(tr);
     });
+    renderUtmConv(data);
     state.heatmap = arr(data.heatmap);
     try { paintHeat(true); } catch (err) {
       document.getElementById('heatEmpty').hidden = false;
